@@ -12,7 +12,7 @@
       "starts_at": "2026-08-01",
       "ends_at": "2026-09-30",
       "priority": 10,
-      "active": true,
+      "active": false,
       "theme": "gold"
     },
     {
@@ -25,7 +25,7 @@
       "starts_at": "2026-08-01",
       "ends_at": "2026-10-31",
       "priority": 8,
-      "active": true,
+      "active": false,
       "theme": "dark"
     }
   ]
