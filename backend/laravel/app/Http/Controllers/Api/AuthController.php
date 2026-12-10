@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Rules\Cpf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Cache;
@@ -16,15 +17,17 @@ class AuthController extends Controller
 {
     public function register(Request $request)
     {
+        if (is_string($request->input('cpf'))) {
+            $request->merge(['cpf' => Cpf::normalize($request->input('cpf'))]);
+        }
         $data = $request->validate([
             'name' => ['required','string','max:160'],
-            'cpf' => ['required','string','size:11','unique:users,cpf'],
+            'cpf' => ['bail','required','string',new Cpf,'unique:users,cpf'],
             'email' => ['required','email','unique:users,email'],
             'phone' => ['required','string','max:20'],
             'password' => ['required','string','min:10'],
         ]);
 
-        $data['cpf'] = preg_replace('/\D+/', '', $data['cpf']);
         $data['phone'] = preg_replace('/\D+/', '', $data['phone']);
         $data['email'] = mb_strtolower(trim($data['email']));
 
