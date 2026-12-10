@@ -10,11 +10,13 @@ use Illuminate\Support\Str;
 
 require __DIR__.'/../vendor/autoload.php';
 $app = require __DIR__.'/../bootstrap/app.php';
+$app->afterBootstrapping(Illuminate\Foundation\Bootstrap\LoadConfiguration::class, static function (): void {
+    config(['cache.default' => 'array', 'cache.stores.array' => ['driver' => 'array']]);
+});
 $app->make(ConsoleKernel::class)->bootstrap();
 config([
     'database.default' => 'sqlite',
     'database.connections.sqlite' => ['driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '', 'foreign_key_constraints' => true],
-    'cache.default' => 'array',
     'didit.api_url' => 'https://didit.example.test',
     'didit.api_key' => 'local-test-only',
     'didit.workflow_id' => 'local-workflow',
@@ -68,6 +70,13 @@ foreach ([
     check($code === 422 && preg_match('/obrigat|Informe/u', $body['errors'][$field][0] ?? '')
         && ! str_contains($body['message'] ?? '', 'validation.'), "$route localiza os campos obrigatórios");
 }
+
+[$code, $body] = callApi('GET', '/me');
+check($code === 401 && ($body['message'] ?? null) === 'Autenticação necessária.', 'Acesso sem sessão recebe mensagem em português');
+for ($attempt = 0; $attempt < 5; $attempt++) {
+    [$code, $body] = callApi('POST', '/auth/login');
+}
+check($code === 429 && str_contains($body['message'] ?? '', 'Muitas tentativas'), 'Limite de tentativas recebe mensagem em português');
 
 $credentials = [
     'name' => 'Conta de teste local', 'email' => 'cpf-check@example.test',
