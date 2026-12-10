@@ -1,1 +1,122 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fio do Bigode • Excluir conta</title><style>body{font-family:system-ui;background:#f5f4f1;margin:0;color:#151515}.wrap{max-width:520px;margin:40px auto;padding:0 20px}.card{background:#fff;border:1px solid #e4e0d7;border-radius:18px;padding:20px}.input,.btn{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;margin:7px 0;font:inherit}.input{border:1px solid #ccc}.btn{border:0;background:#111;color:#fff;font-weight:800}.muted{font-size:13px;color:#666;line-height:1.5}.danger{background:#8f1717}</style></head><body><div class="wrap"><h1>Excluir conta Fio do Bigode</h1><div class="card"><p class="muted">Esta página permite solicitar exclusão mesmo fora do aplicativo. Após autenticar, a conta será bloqueada e a solicitação registrada. Dados sujeitos a obrigação legal de retenção poderão ser preservados pelo prazo aplicável.</p><input id="email" class="input" type="email" placeholder="E-mail"><input id="password" class="input" type="password" placeholder="Senha"><textarea id="reason" class="input" rows="3" placeholder="Motivo (opcional)"></textarea><button class="btn danger" onclick="removeAccount()">Solicitar exclusão da conta</button><div id="status" class="muted"></div></div><p class="muted"><a href="privacy.html">Política de Privacidade</a></p></div><script>const API='https://fio-do-bigode-prototype-production.up.railway.app/api/v1';async function removeAccount(){if(!confirm('Confirma a solicitação de exclusão da conta?'))return;status.textContent='Autenticando...';try{let r=await fetch(API+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({email:email.value.trim(),password:password.value})});let j=await r.json();if(!r.ok)throw new Error(j.message||'Não foi possível autenticar.');const token=j.token;r=await fetch(API+'/compliance/account-deletion',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({reason:reason.value||'Solicitação pela página pública'})});j=await r.json();if(!r.ok)throw new Error(j.message||'Não foi possível registrar.');status.textContent=j.message||'Solicitação registrada.'}catch(e){status.textContent=e.message}}</script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fio do Bigode • Excluir conta</title>
+<style>
+body{font-family:system-ui;background:#f5f4f1;margin:0;color:#151515}.wrap{max-width:520px;margin:40px auto;padding:0 20px}.card{background:#fff;border:1px solid #e4e0d7;border-radius:18px;padding:20px}label{display:block;margin-top:12px}.input,.btn{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;margin:7px 0;font:inherit}.input{border:1px solid #ccc}.btn{border:0;background:#111;color:#fff;font-weight:800}.btn:disabled{opacity:.65}.muted{font-size:14px;color:#555;line-height:1.5}.danger{background:#8f1717}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>Excluir conta Fio do Bigode</h1>
+<div class="card">
+<p class="muted">Esta página permite solicitar exclusão mesmo fora do aplicativo. Após autenticar e confirmar a solicitação, a conta será bloqueada e a solicitação registrada. Dados sujeitos a obrigação legal de retenção poderão ser preservados pelo prazo aplicável.</p>
+<form id="identify">
+<label for="email">E-mail</label><input id="email" class="input" type="email" autocomplete="username" required>
+<label for="password">Senha</label><input id="password" class="input" type="password" autocomplete="current-password" required>
+<button class="btn" type="submit">Entrar para continuar</button>
+</form>
+<form id="verify" hidden>
+<p id="codeHint" class="muted"></p>
+<label for="code">Código de verificação</label><input id="code" class="input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+<button class="btn" type="submit">Verificar código</button>
+<button id="restart" class="btn" type="button">Voltar ao login</button>
+</form>
+<form id="deleteRequest" hidden>
+<label for="reason">Motivo (opcional)</label><textarea id="reason" class="input" rows="3" maxlength="500"></textarea>
+<button class="btn danger" type="submit">Solicitar exclusão da conta</button>
+</form>
+<p id="result" class="muted" role="status" aria-live="polite"></p>
+</div>
+<p class="muted"><a href="privacy.html">Política de Privacidade</a></p>
+</main>
+<script>
+'use strict';
+const API = 'https://api.nofiodobigode.app.br/api/v1';
+const field = id => document.getElementById(id);
+const identify = field('identify'), verify = field('verify'), deletion = field('deleteRequest');
+let challenge = '', token = '';
+async function post(path, data, bearer = '') {
+    const headers = {Accept:'application/json', 'Content-Type':'application/json'};
+    if (bearer) headers.Authorization = 'Bearer ' + bearer;
+    const response = await fetch(API + path, {method:'POST', headers, body:JSON.stringify(data)});
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        const errors = [...new Set(Object.values(body.errors || {}).flat())];
+        const error = new Error(errors.join(' ') || body.message || 'Não foi possível concluir a solicitação.');
+        error.status = response.status;
+        throw error;
+    }
+    return body;
+}
+function show(form) {
+    for (const item of [identify, verify, deletion]) item.hidden = item !== form;
+}
+function setResult(message) { field('result').textContent = message; }
+function authenticated(body) {
+    if (typeof body.token !== 'string' || !body.token) throw new Error('Não foi possível confirmar o acesso.');
+    token = body.token;
+    challenge = '';
+    field('code').value = '';
+    show(deletion);
+    setResult('Identidade confirmada. Agora você pode solicitar a exclusão.');
+}
+function submit(form, action) {
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const buttons = [...form.querySelectorAll('button')];
+        if (buttons.some(button => button.disabled)) return;
+        buttons.forEach(button => { button.disabled = true; });
+        try { await action(); }
+        catch (error) { setResult(error instanceof TypeError ? 'Não foi possível conectar. Tente novamente.' : error.message); }
+        finally { buttons.forEach(button => { button.disabled = false; }); }
+    });
+}
+submit(identify, async () => {
+    setResult('Autenticando…');
+    const password = field('password');
+    const body = await post('/auth/login', {email:field('email').value.trim(), password:password.value});
+    password.value = '';
+    if (body.two_factor_required && body.challenge_id) {
+        challenge = body.challenge_id;
+        field('codeHint').textContent = body.message || 'Informe o código de verificação recebido por e-mail.';
+        show(verify);
+        setResult('');
+        field('code').focus();
+    } else {
+        authenticated(body);
+    }
+});
+submit(verify, async () => {
+    setResult('Verificando código…');
+    authenticated(await post('/auth/2fa/verify', {challenge_id:challenge, code:field('code').value.trim()}));
+});
+field('restart').addEventListener('click', () => {
+    challenge = '';
+    field('code').value = '';
+    show(identify);
+    setResult('');
+});
+submit(deletion, async () => {
+    if (!token || !window.confirm('Confirma a solicitação de exclusão? O acesso à conta será bloqueado.')) return;
+    setResult('Registrando solicitação…');
+    try {
+        const body = await post('/compliance/account-deletion', {reason:field('reason').value.trim() || null}, token);
+        token = '';
+        field('reason').value = '';
+        show(null);
+        setResult(body.message || 'Solicitação registrada.');
+    } catch (error) {
+        if (error.status === 401) {
+            token = '';
+            show(identify);
+            throw new Error('Sua sessão expirou. Entre novamente.');
+        }
+        throw error;
+    }
+});
+</script>
+</body>
+</html>
