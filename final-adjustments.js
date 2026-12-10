@@ -102,7 +102,6 @@
   async function getPartners(){
     var result=await fetchFirstAvailable([
       'https://api.nofiodobigode.app.br/api/v1/community-partners',
-      'https://fio-do-bigode-prototype-production.up.railway.app/api/v1/community-partners'
     ]);
     var data=result.data;
     return Array.isArray(data)?data:(Array.isArray(data.data)?data.data:[]);
@@ -141,7 +140,6 @@
     try{
       var result=await fetchFirstAvailable([
         'https://api.nofiodobigode.app.br/api/v1/campaigns/home',
-        'https://fio-do-bigode-prototype-production.up.railway.app/api/v1/campaigns/home'
       ]);
       var data=result.data;
       var items=Array.isArray(data)?data:(Array.isArray(data.data)?data.data:[]);
