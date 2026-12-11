@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Fio do Bigode | Homologação KYC</title><style>:root{font-family:system-ui,sans-serif;color:#191919;background:#f5f3ee}main{max-width:520px;margin:auto;padding:24px}section{background:white;border:1px solid #ddd;border-radius:16px;padding:20px;margin:16px 0}label{display:block;margin:12px 0}input,button{box-sizing:border-box;width:100%;font:inherit;padding:12px;border:1px solid #aaa;border-radius:8px}button{background:#161616;color:white;margin-top:10px;cursor:pointer}button:disabled{opacity:.5}h1{margin:0}strong{color:#805800}#message{white-space:pre-wrap;overflow-wrap:anywhere}a{color:#805800}</style></head><body><main><strong>FIO DO BIGODE · AMBIENTE DE TESTES</strong><h1>Validação de identidade</h1><p>Use somente dados e documentos autorizados para teste. Não registre negociações reais.</p><section id="register"><h2>Criar conta de teste</h2><form id="reg"><label>Nome<input name="name" required maxlength="160"></label><label>CPF<input name="cpf" required inputmode="numeric" maxlength="14"></label><label>E-mail<input name="email" type="email" required></label><label>Telefone<input name="phone" required inputmode="tel"></label><label>Senha<input name="password" type="password" minlength="10" required autocomplete="new-password"></label><button>Criar conta</button></form><h2>Já tenho conta</h2><form id="login"><label>E-mail<input name="email" type="email" required></label><label>Senha<input name="password" type="password" required autocomplete="current-password"></label><button>Entrar</button></form><form id="otp" hidden><label>Código do e-mail<input name="code" inputmode="numeric" pattern="[0-9]{6}" required></label><button>Confirmar código</button></form></section><section id="kyc" hidden><h2>Verificação Didit</h2><p id="status"></p><button id="start">Iniciar validação</button><button id="refresh">Consultar andamento</button><button id="logout">Sair</button></section><p id="message" role="status" aria-live="polite"></p></main><script>
+'use strict';
+const $=id=>document.getElementById(id), key='fdb_staging_kyc_token';
+let token=sessionStorage.getItem(key)||'', challenge='';
+const say=m=>{$('message').textContent=m};
+const allowed=location.hostname==='amused-strength-staging.up.railway.app';
+async function api(path,data){
+ if(!allowed)throw Error('Esta página só funciona na homologação.');
+ const response=await fetch('/api/v1'+path,{method:data===undefined?'GET':'POST',headers:{Accept:'application/json','Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(data===undefined?{}:{body:JSON.stringify(data)})});
+ const result=await response.json().catch(()=>({}));if(!response.ok)throw Error(Object.values(result.errors||{}).flat().join('\n')||result.message||'Falha HTTP '+response.status);return result;
+}
+function show(){ $('register').hidden=!!token; $('kyc').hidden=!token; }
+async function enter(result){if(!result.token)throw Error('A API não retornou acesso.');token=result.token;sessionStorage.setItem(key,token);show();await refresh();}
+async function refresh(){const r=await api('/kyc/didit/status');$('status').textContent='Identidade: '+(r.kyc_status||'pendente')+(r.session?' · Sessão: '+r.session.status:'');}
+function run(fn){return async e=>{e.preventDefault();const b=e.submitter||e.currentTarget;if(b.tagName==='BUTTON')b.disabled=true;say('Aguarde...');try{await fn(e);say('');}catch(err){say(err.message);}finally{if(b.tagName==='BUTTON')b.disabled=false;}}}
+function data(e){return Object.fromEntries(new FormData(e.currentTarget))}
+$('reg').onsubmit=run(async e=>{const d=data(e);d.cpf=d.cpf.replace(/\D/g,'');d.phone=d.phone.replace(/\D/g,'');await enter(await api('/auth/register',d));e.target.reset();});
+$('login').onsubmit=run(async e=>{const r=await api('/auth/login',data(e));if(r.two_factor_required){challenge=r.challenge_id;$('otp').hidden=false;}else await enter(r);e.target.reset();});
+$('otp').onsubmit=run(async e=>{await enter(await api('/auth/2fa/verify',{...data(e),challenge_id:challenge}));e.target.reset();});
+$('start').onclick=run(async()=>{const r=await api('/kyc/didit/start',{});if(r.url){const u=new URL(r.url);if(u.protocol!=='https:'||!(u.hostname==='didit.me'||u.hostname.endsWith('.didit.me')))throw Error('Endereço de verificação inesperado.');location.assign(u.href);}else await refresh();});
+$('refresh').onclick=run(refresh);
+$('logout').onclick=run(async()=>{await api('/auth/logout',{});sessionStorage.removeItem(key);token='';show();});
+show();if(token)refresh().catch(e=>say(e.message));if(!allowed)say('Acesso desabilitado fora da homologação.');
+</script></body></html>
