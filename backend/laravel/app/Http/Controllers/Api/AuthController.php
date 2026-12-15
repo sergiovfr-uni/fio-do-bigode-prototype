@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Rules\Cpf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Cache;
@@ -16,15 +17,17 @@ class AuthController extends Controller
 {
     public function register(Request $request)
     {
+        if (is_string($request->input('cpf'))) {
+            $request->merge(['cpf' => Cpf::normalize($request->input('cpf'))]);
+        }
         $data = $request->validate([
             'name' => ['required','string','max:160'],
-            'cpf' => ['required','string','size:11','unique:users,cpf'],
+            'cpf' => ['bail','required','string',new Cpf,'unique:users,cpf'],
             'email' => ['required','email','unique:users,email'],
             'phone' => ['required','string','max:20'],
             'password' => ['required','string','min:10'],
         ]);
 
-        $data['cpf'] = preg_replace('/\D+/', '', $data['cpf']);
         $data['phone'] = preg_replace('/\D+/', '', $data['phone']);
         $data['email'] = mb_strtolower(trim($data['email']));
 
@@ -59,6 +62,22 @@ class AuthController extends Controller
         abort_unless($user && Hash::check($data['password'], $user->password), 422, 'Credenciais inválidas.');
         abort_unless(($user->account_status ?? 'active') === 'active', 403, 'Esta conta está bloqueada ou em processo de exclusão.');
         $this->ensureFreeTrial($user);
+
+        // Staging-only fictitious members can test business flows without email delivery.
+        if (getenv('RAILWAY_ENVIRONMENT_ID') === 'c9885b25-b996-4dce-aa99-9f8bb84f2524'
+            && getenv('RAILWAY_SERVICE_ID') === '293548b3-a62c-4709-8894-430d97f1fe56'
+            && config('didit.environment') === 'sandbox'
+            && ! $user->is_admin
+            && $user->kyc_status === 'verified'
+            && preg_match('/^sergio\.viniciusf\+fdb-hml-(comprador|vendedor|testemunha)@gmail\.com$/D', $user->email, $match)
+            && $user->identity_document === 'FICTICIO-HML-'.$match[1]) {
+            return response()->json([
+                'two_factor_required'=>false,
+                'token'=>$user->createToken('mobile', ['*'], now()->addHours(8))->plainTextToken,
+                'token_type'=>'Bearer',
+                'user'=>$user,
+            ]);
+        }
 
         $challengeId = (string) Str::uuid();
         $reviewPin = GooglePlayReviewAccess::pinFor($user);
@@ -265,7 +284,7 @@ class AuthController extends Controller
     {
         abort_unless(env('RESEND_API_KEY'), 503, 'Recuperação de senha temporariamente indisponível.');
 
-        $url = 'https://sergiovfr-uni.github.io/fio-do-bigode-prototype/app.html?reset='.
+        $url = 'https://amused-strength-staging.up.railway.app/app.html?reset='.
             rawurlencode($token).'&email='.rawurlencode($user->email);
         $name = e($user->name);
         $safeUrl = e($url);

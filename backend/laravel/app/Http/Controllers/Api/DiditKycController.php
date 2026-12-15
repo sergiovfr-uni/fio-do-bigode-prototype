@@ -32,7 +32,9 @@ class DiditKycController extends Controller
             ->post(rtrim(config('didit.api_url'), '/').'/v3/session/', [
                 'workflow_id'=>config('didit.workflow_id'),
                 'vendor_data'=>(string) $user->id,
-                'callback'=>config('didit.callback_url'),
+                'callback'=>$request->input('return_to') === 'webapp'
+                    ? 'https://amused-strength-staging.up.railway.app/live.html?kyc_return=1'
+                    : config('didit.callback_url'),
                 'language'=>'pt',
                 'metadata'=>['source'=>'fio-do-bigode','user_id'=>(string) $user->id],
             ]);

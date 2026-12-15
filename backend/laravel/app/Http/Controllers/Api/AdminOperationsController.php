@@ -72,7 +72,7 @@ class AdminOperationsController extends Controller
         abort_unless(env('RESEND_API_KEY'), 503, 'Recuperação de senha temporariamente indisponível.');
         $plain = Str::random(64);
         DB::table('password_reset_tokens')->updateOrInsert(['email'=>$user->email],['token'=>hash('sha256',$plain),'created_at'=>now()]);
-        $url = 'https://sergiovfr-uni.github.io/fio-do-bigode-prototype/app.html?reset='.rawurlencode($plain).'&email='.rawurlencode($user->email);
+        $url = 'https://amused-strength-staging.up.railway.app/app.html?reset='.rawurlencode($plain).'&email='.rawurlencode($user->email);
         Http::withToken(env('RESEND_API_KEY'))->acceptJson()->post('https://api.resend.com/emails',[
             'from'=>'Fio do Bigode <naoresponda@nofiodobigode.app.br>','to'=>[$user->email],
             'subject'=>'Redefina sua senha do Fio do Bigode',

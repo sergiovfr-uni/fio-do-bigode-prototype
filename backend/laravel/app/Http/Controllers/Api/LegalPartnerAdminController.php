@@ -23,7 +23,7 @@ class LegalPartnerAdminController extends Controller {
    if($existing){$row=DB::table('legal_partner_invitations')->where('id',$existing)->lockForUpdate()->first();abort_unless($row && !$row->used_at && !$row->revoked_at,422,'Convite já utilizado ou revogado.');DB::table('legal_partner_invitations')->where('id',$existing)->update($values);$id=$existing;}else{$id=DB::table('legal_partner_invitations')->insertGetId([...$values,'created_at'=>now()]);}
    $s->audit($r,'legal.invitation_issued',null,null,['invitation_id'=>$id,'reason'=>$d['reason']??null]);return $id;
   });
-  $url='https://app.nofiodobigode.app.br/parceiro-juridico/?convite='.$token;
+  $url='https://amused-strength-staging.up.railway.app/parceiro-juridico/?convite='.$token;
   $sent=$s->email($d['email'],'Convite para a Rede Jurídica · Fio do Bigode',"<p>Seu escritório foi convidado para se cadastrar na Rede Jurídica.</p><p><a href='{$url}'>Preencher cadastro do escritório</a></p><p>O convite é individual e expira em {$expires->format('d/m/Y')}. O acesso depende de análise e liberação administrativa.</p>");
   DB::table('legal_partner_invitations')->where('id',$id)->update(['delivery_status'=>$sent?'sent':'failed']);
   return response()->json(['id'=>$id,'invite_url'=>$url,'expires_at'=>$expires->toIso8601String(),'delivery_status'=>$sent?'sent':'failed','message'=>$sent?'Convite enviado por e-mail.':'Convite criado, mas o e-mail não foi enviado. Copie o link ou reemita o convite.'],201)->header('Cache-Control','no-store');
