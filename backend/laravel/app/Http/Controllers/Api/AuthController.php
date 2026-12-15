@@ -63,6 +63,22 @@ class AuthController extends Controller
         abort_unless(($user->account_status ?? 'active') === 'active', 403, 'Esta conta está bloqueada ou em processo de exclusão.');
         $this->ensureFreeTrial($user);
 
+        // Staging-only fictitious members can test business flows without email delivery.
+        if (getenv('RAILWAY_ENVIRONMENT_ID') === 'c9885b25-b996-4dce-aa99-9f8bb84f2524'
+            && getenv('RAILWAY_SERVICE_ID') === '293548b3-a62c-4709-8894-430d97f1fe56'
+            && config('didit.environment') === 'sandbox'
+            && ! $user->is_admin
+            && $user->kyc_status === 'verified'
+            && preg_match('/^sergio\.viniciusf\+fdb-hml-(comprador|vendedor|testemunha)@gmail\.com$/D', $user->email, $match)
+            && $user->identity_document === 'FICTICIO-HML-'.$match[1]) {
+            return response()->json([
+                'two_factor_required'=>false,
+                'token'=>$user->createToken('mobile', ['*'], now()->addHours(8))->plainTextToken,
+                'token_type'=>'Bearer',
+                'user'=>$user,
+            ]);
+        }
+
         $challengeId = (string) Str::uuid();
         $reviewPin = GooglePlayReviewAccess::pinFor($user);
         $code = $reviewPin ?? (string) random_int(100000, 999999);

@@ -40,6 +40,7 @@ $('loginForm').addEventListener('submit',async event=>{
   try{
     if(!challengeId){
       const result=await request('/admin/auth/login',{method:'POST',body:JSON.stringify({email:$('email').value.trim(),password:$('password').value})});
+      if(result.two_factor_required===false&&result.token){token=result.token;sessionStorage.setItem(TOKEN_KEY,token);showPanel(result.user);await loadData();return;}
       challengeId=result.challenge_id;$('credentialsStep').hidden=true;$('codeStep').hidden=false;$('restartButton').hidden=false;$('codeNotice').textContent=`Código enviado para ${result.masked_email}. Ele expira em 5 minutos.`;$('authButton').textContent='Confirmar código e entrar';$('code').required=true;$('code').focus();
     }else{
       const result=await request('/admin/auth/2fa/verify',{method:'POST',body:JSON.stringify({challenge_id:challengeId,code:$('code').value})});
