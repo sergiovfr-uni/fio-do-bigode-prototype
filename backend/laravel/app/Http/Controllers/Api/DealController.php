@@ -158,7 +158,7 @@ class DealController extends Controller
         $buyerName = e($buyer->name);
         $sellerName = e($seller->name);
         $title = e($deal->title);
-        $url = 'https://sergiovfr-uni.github.io/fio-do-bigode-prototype/app.html';
+        $url = 'https://amused-strength-staging.up.railway.app/app.html';
         try {
             Http::withToken(env('RESEND_API_KEY'))->acceptJson()->post('https://api.resend.com/emails', [
                 'from'=>'Fio do Bigode <naoresponda@nofiodobigode.app.br>',

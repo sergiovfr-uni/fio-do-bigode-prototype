@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Rules\Cpf;
 use App\Models\Deal;
 use App\Services\ContractService;
 use App\Services\DealEventService;
@@ -38,14 +39,13 @@ class DealWitnessController extends Controller
         $data = $request->validate([
             'witnesses' => ['required', 'array', 'min:1', 'max:2'],
             'witnesses.*.name' => ['required', 'string', 'min:3', 'max:160'],
-            'witnesses.*.cpf' => ['required', 'string'],
+            'witnesses.*.cpf' => ['bail', 'required', 'string', new Cpf],
             'witnesses.*.email' => ['required', 'email', 'max:255'],
         ]);
 
         $witnesses = collect($data['witnesses'])->map(function ($witness) {
-            $witness['cpf'] = preg_replace('/\D+/', '', $witness['cpf']);
+            $witness['cpf'] = Cpf::normalize($witness['cpf']);
             $witness['email'] = mb_strtolower(trim($witness['email']));
-            abort_unless(strlen($witness['cpf']) === 11, 422, 'Informe um CPF válido para cada testemunha.');
             return $witness;
         });
 

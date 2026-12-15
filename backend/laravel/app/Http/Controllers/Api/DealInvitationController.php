@@ -39,7 +39,7 @@ class DealInvitationController extends Controller
             'invitee_name'=>$i->invitee_name,'invitee_email'=>$i->invitee_email,'invitee_phone'=>$i->invitee_phone,
             'initiator_role'=>$i->initiator_role,'total_amount'=>$i->total_amount,'down_payment'=>$i->down_payment,
             'installments'=>$i->installments,'monthly_interest'=>$i->monthly_interest,'first_due_date'=>$i->first_due_date,'expires_at'=>$i->expires_at,
-            'invite_url'=>'https://sergiovfr-uni.github.io/fio-do-bigode-prototype/app.html?invite='.$i->code,
+            'invite_url'=>'https://amused-strength-staging.up.railway.app/app.html?invite='.$i->code,
         ]);
     }
 
@@ -188,7 +188,7 @@ private function sendInvitationEmail(object $invite, User $creator): void
         return;
     }
 
-    $inviteUrl = 'https://sergiovfr-uni.github.io/fio-do-bigode-prototype/app.html?invite='.$invite->code;
+    $inviteUrl = 'https://amused-strength-staging.up.railway.app/app.html?invite='.$invite->code;
 
     $name = htmlspecialchars(
         (string) ($invite->invitee_name ?: 'Olá'),
@@ -288,7 +288,7 @@ private function sendInvitationEmail(object $invite, User $creator): void
     {
         return [
             'code'=>$invite->code,
-            'invite_url'=>'https://sergiovfr-uni.github.io/fio-do-bigode-prototype/app.html?invite='.$invite->code,
+            'invite_url'=>'https://amused-strength-staging.up.railway.app/app.html?invite='.$invite->code,
             'expires_at'=>$invite->expires_at,
             'reused'=>$reused,
             'message'=>$reused

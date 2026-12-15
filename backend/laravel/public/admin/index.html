@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#161616">
+  <title>Fio do Bigode • Painel Administrativo</title>
+  <style>
+    :root{--gold:#c88a05;--gold2:#efbf55;--ink:#151515;--bg:#f4f1eb;--line:#e7e0d4;--ok:#25743b;--bad:#a43b32;--blue:#345c9c}
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}button,input{font:inherit}[hidden]{display:none!important}
+    .shell{min-height:100dvh}
+    .sidebar{position:fixed;inset:0 auto 0 0;width:248px;height:100dvh;background:#161616;color:#fff;padding:24px 17px 18px;z-index:10;display:flex;flex-direction:column;overflow:hidden}
+    .logo{color:var(--gold2);font-weight:900;letter-spacing:2px;flex:0 0 auto}.version{font-size:11px;color:#999;margin:5px 0 16px;flex:0 0 auto}
+    .menu{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:4px;margin-right:-4px;scrollbar-width:thin;scrollbar-color:#555 transparent}
+    .menu::-webkit-scrollbar{width:6px}.menu::-webkit-scrollbar-thumb{background:#555;border-radius:10px}.menu::-webkit-scrollbar-track{background:transparent}
+    .menu button{width:100%;border:0;background:none;color:#bbb;text-align:left;padding:10px 11px;border-radius:9px;margin:2px 0;font-weight:700;cursor:pointer}.menu button.on,.menu button:hover{background:#292929;color:#fff}
+    .sidebarFoot{position:static;flex:0 0 auto;border-top:1px solid #333;padding-top:12px;margin-top:12px;background:#161616}.sidebarFoot strong{display:block;font-size:13px}.sidebarFoot small{display:block;color:#999;margin:3px 0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sidebarFoot .btn{width:100%}
+    .content{margin-left:248px;padding:26px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}.status{display:flex;gap:8px;align-items:center}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:13px}.metric{font-size:27px;font-weight:900;margin-top:6px}.muted{color:#777;font-size:12px}.badge{display:inline-block;padding:5px 8px;border-radius:99px;background:#fff1c7;color:#825b00;font-size:11px;font-weight:800}.badge.ok{background:#e6f5e9;color:var(--ok)}.badge.red{background:#fde9e7;color:var(--bad)}.badge.blue{background:#e8f0ff;color:var(--blue)}.screen{display:none}.screen.on{display:block}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.tableWrap{width:100%;overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:11px;border-bottom:1px solid #eee;font-size:13px}th{font-size:11px;color:#777}.btn{border:0;background:#171717;color:#fff;padding:10px 13px;border-radius:9px;font-weight:800;cursor:pointer}.btn:disabled{opacity:.55;cursor:wait}.ghost{background:#fff;color:#111;border:1px solid #ddd}.empty{padding:28px;text-align:center;color:#777}.notice{background:#fff8dd;border:1px solid #ead595;border-radius:12px;padding:13px;font-size:13px;margin:10px 0}.notice.error{background:#fde9e7;border-color:#efb6b1;color:#842d26}.loading{height:4px;background:#e9dfc8;overflow:hidden;border-radius:99px;margin-bottom:12px}.loading:after{content:"";display:block;width:35%;height:100%;background:var(--gold);animation:load 1s infinite ease-in-out}@keyframes load{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+    .auth{position:fixed;inset:0;background:linear-gradient(145deg,#101010,#28200d);z-index:50;display:grid;place-items:center;padding:20px}.authCard{width:min(100%,430px);background:#fff;border-radius:22px;padding:26px;box-shadow:0 24px 70px #0008}.authMark{font-size:12px;color:#8a6413;font-weight:900;letter-spacing:1.6px}.authCard h1{margin:8px 0 4px;font-size:27px}.authCard p{color:#666;line-height:1.5}.field{margin:14px 0}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:6px}.inputWrap{position:relative}.field input,.field select,.field textarea{width:100%;border:1px solid #d8d2c7;border-radius:11px;padding:12px;font-size:15px;outline:none;background:#fff}.field textarea{min-height:92px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #c88a0520}.eye{position:absolute;right:7px;top:6px;border:0;background:#f2eee6;border-radius:8px;padding:7px;cursor:pointer}.authCard .btn{width:100%;padding:13px;margin-top:7px}.authMessage{min-height:20px;margin-top:10px;font-size:13px;color:var(--bad)}.code{font-size:25px!important;letter-spacing:8px;text-align:center;font-weight:900}.security{font-size:11px!important;color:#888!important;text-align:center;margin:16px 0 0!important}
+    .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.toolbar h3{margin:0}.actions{display:flex;gap:6px;flex-wrap:wrap}.action{border:1px solid #d8d2c7;background:#fff;color:#222;border-radius:8px;padding:7px 9px;font-size:11px;font-weight:800;cursor:pointer}.action:hover{border-color:var(--gold);background:#fff8e5}.action.danger{color:var(--bad);border-color:#edc6c2}.action.ok{color:var(--ok);border-color:#b9ddc1}.modal{position:fixed;inset:0;background:#0009;z-index:70;display:grid;place-items:center;padding:18px}.modalCard{background:#fff;width:min(720px,100%);max-height:92dvh;overflow:auto;border-radius:18px;padding:22px;box-shadow:0 30px 90px #0008}.modalHead{display:flex;justify-content:space-between;align-items:center;gap:12px}.modalHead h2{margin:0}.close{border:0;background:#eee;border-radius:99px;width:35px;height:35px;cursor:pointer;font-size:20px}.formGrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.formGrid .wide{grid-column:1/-1}.formActions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.toast{position:fixed;right:20px;bottom:20px;z-index:90;background:#173c22;color:#fff;padding:13px 16px;border-radius:11px;box-shadow:0 12px 35px #0004}.toast.error{background:#7f2821}.preview{max-width:220px;max-height:120px;border-radius:10px;margin-top:8px;border:1px solid #ddd}.auditReason{max-width:280px;white-space:normal}.subtle{font-size:11px;color:#777;margin-top:4px}
+    .legalGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:13px}.legalMetric{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px}.legalMetric b{display:block;font-size:24px;margin-top:5px}.legalStatus{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    @media(max-width:900px){.sidebar{position:static;width:auto;height:auto;max-height:none;overflow:visible}.menu{display:flex;overflow:auto;padding:0;margin:0}.menu button{white-space:nowrap;width:auto}.sidebarFoot{position:static;margin-top:12px}.content{margin:0;padding:16px}.grid,.legalGrid{grid-template-columns:1fr 1fr}.top{align-items:flex-start}}
+    @media(max-width:520px){.grid,.legalGrid{grid-template-columns:1fr}.top{display:block}.status{margin-top:10px;justify-content:space-between}.content{padding:13px}.card{padding:13px}.authCard{padding:21px}.menu{margin-inline:-5px}.formGrid{grid-template-columns:1fr}.formGrid .wide{grid-column:auto}.toolbar{align-items:flex-start;flex-direction:column}}
+  </style>
+<meta name="robots" content="noindex,nofollow"><style>body{padding-top:32px!important}.hml-env-label{position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#7c3500;color:#fff;text-align:center;padding:6px;font:700 14px system-ui;pointer-events:none}</style></head>
+<body><div class="hml-env-label">HOMOLOGAÇÃO · DADOS FICTÍCIOS</div>
+  <section id="auth" class="auth">
+    <form id="loginForm" class="authCard">
+      <div class="authMark">FIO DO BIGODE • ADMIN</div>
+      <h1>Acesso administrativo</h1>
+      <p>Entre com sua conta autorizada. Enviaremos um código de confirmação por e-mail.</p>
+      <div id="credentialsStep">
+        <div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div>
+        <div class="field"><label for="password">Senha</label><div class="inputWrap"><input id="password" type="password" autocomplete="current-password" required><button class="eye" type="button" id="togglePassword" aria-label="Mostrar senha">👁</button></div></div>
+      </div>
+      <div id="codeStep" hidden>
+        <div class="notice" id="codeNotice"></div>
+        <div class="field"><label for="code">Código de 6 dígitos</label><input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"></div>
+      </div>
+      <button id="authButton" class="btn" type="submit">Entrar com segurança</button>
+      <button id="restartButton" class="btn ghost" type="button" hidden>Voltar e informar outra conta</button>
+      <div id="authMessage" class="authMessage" role="alert"></div>
+      <p class="security">Sessão protegida por senha, 2FA e acesso administrativo.</p>
+    </form>
+  </section>
+
+  <div id="shell" class="shell" hidden>
+    <aside class="sidebar">
+      <div class="logo">FIO DO BIGODE</div><div class="version">Admin • Dados reais</div>
+      <nav class="menu">
+        <button class="on" data-screen="dash">Dashboard</button>
+        <button data-screen="users">Usuários & KYC</button>
+        <button data-screen="deals">Negociações</button>
+        <button data-screen="listings">Classificados</button>
+        <button data-screen="finance">Parcelas</button>
+        <button data-screen="wallets">Bigode Bank</button>
+        <button data-screen="plans">Planos</button>
+        <button data-screen="campaigns">Publicidade</button>
+        <button data-screen="legal">Jurídico</button>
+        <button data-screen="audit">Auditoria</button>
+      </nav>
+      <div class="sidebarFoot"><strong id="adminName">Administrador</strong><small id="adminEmail"></small><button id="logoutButton" class="btn ghost">Sair</button></div>
+    </aside>
+
+    <main class="content">
+      <div class="top"><div><h1 id="pageTitle">Dashboard</h1><div class="muted">Painel operacional conectado ao backend do Fio do Bigode</div></div><div class="status"><span id="apiStatus" class="badge">Conectando…</span><button id="refreshButton" class="btn ghost">Atualizar</button></div></div>
+      <div id="loading" class="loading" hidden></div><div id="errorNotice" class="notice error" hidden></div>
+      <section id="dash" class="screen on"><div id="metrics" class="grid"></div><div class="card"><div class="row"><h3>Resumo operacional</h3><span class="badge ok">DADOS REAIS</span></div><div id="summary"></div></div></section>
+      <section id="users" class="screen"><div class="card"><div class="toolbar"><div><h3>Usuários & KYC</h3><div class="muted">Cadastro, acesso, validação e assinatura</div></div></div><div id="usersTable"></div></div></section>
+      <section id="deals" class="screen"><div class="card"><div class="toolbar"><div><h3>Negociações</h3><div class="muted">Intervenções preservam contratos e histórico</div></div></div><div id="dealsTable"></div></div></section>
+      <section id="listings" class="screen"><div class="card"><div class="toolbar"><div><h3>Classificados</h3><div class="muted">Criação, edição, publicação e arquivamento</div></div><button class="btn" data-action="new-listing">Novo anúncio</button></div><div id="listingsTable"></div><hr><div class="toolbar"><h3>Categorias dos classificados</h3><button class="btn" data-action="new-category">Nova categoria</button></div><div id="categoriesTable"></div></div></section>
+      <section id="finance" class="screen"><div class="card"><div class="toolbar"><div><h3>Parcelas</h3><div class="muted">Vencimentos, comprovantes e conciliação</div></div></div><div id="installmentsTable"></div></div></section>
+      <section id="wallets" class="screen"><div class="card"><div class="toolbar"><div><h3>Bigode Bank • Carteiras</h3><div class="muted">Ajustes geram lançamentos auditáveis</div></div></div><div id="walletsTable"></div></div></section>
+      <section id="plans" class="screen"><div class="card"><div class="toolbar"><div><h3>Planos & Assinaturas</h3><div class="muted">Planos para usuários, influenciadores e escritórios jurídicos</div></div><div class="actions"><button class="btn ghost" data-action="new-legal-plan">Novo plano jurídico</button><button class="btn" data-action="new-plan">Novo plano</button></div></div><label for="planAudienceFilter">Público do plano</label><select id="planAudienceFilter"><option value="">Todos os públicos</option><option value="user">Usuários do app</option><option value="legal_partner">Escritórios jurídicos</option></select><div id="plansTable"></div></div></section>
+      <section id="campaigns" class="screen"><div class="card"><h3>Interessados em parceria</h3><p class="muted">Cadastros recebidos pelo site. Aprovar o interesse não publica o perfil nem libera plano.</p><div id="partnerApplicationsTable"></div></div><div class="card"><div class="toolbar"><div><h3>Parceiros divulgadores</h3><div class="muted">Influenciadores, perfis e grupos que propagam o Fio do Bigode</div></div><button class="btn" data-action="new-community-partner">Novo parceiro</button></div><div id="communityPartnersTable"></div></div><div class="card"><div class="toolbar"><div><h3>Anunciantes</h3><div class="muted">Empresas que podem contratar campanhas publicitárias</div></div><button class="btn" data-action="new-advertiser">Novo anunciante</button></div><div id="advertisersTable"></div></div><div class="card"><div class="toolbar"><div><h3>Publicidade & Campanhas</h3><div class="muted">Mídia, agendamento, prioridade e métricas</div></div><button class="btn" data-action="new-campaign">Nova campanha</button></div><div id="campaignsTable"></div></div></section>
+      <section id="legal" class="screen">
+        <div class="card"><div class="toolbar"><div><h3>Rede Jurídica</h3><p class="muted">Cadastro por convite. O escritório só acessa casos após análise, liberação de vigência e encaminhamento pelo admin.</p></div><div class="actions"><a class="action" href="../parceiro-juridico/acesso/" target="_blank" rel="noopener">Painel do escritório</a><a class="action" href="../parceiro-juridico/painel/" target="_blank" rel="noopener">Ver demonstração</a><button class="btn" data-action="legal-invite">Convidar escritório</button></div></div></div>
+        <div class="card"><h3>Solicitações de apoio jurídico</h3><p class="muted">O encaminhamento compartilha o dossiê somente com o escritório selecionado e autorizado pelo solicitante.</p><div id="legalRequestsTable"></div></div>
+        <div class="card"><h3>Escritórios cadastrados</h3><p class="muted">Conferir o cadastro e o pagamento é responsabilidade do admin. A liberação manual é registrada separadamente.</p><div id="legalPartnersTable"></div></div>
+        <div class="card"><h3>Convites</h3><p class="muted">Reemitir gera um novo link e invalida o anterior. Convites utilizados são preservados no histórico.</p><div id="legalInvitationsTable"></div></div>
+      </section>
+      <section id="audit" class="screen"><div class="card"><div class="toolbar"><div><h3>Auditoria administrativa</h3><div class="muted">Quem alterou, o que alterou, quando e por quê</div></div></div><div id="auditTable"></div></div></section>
+    </main>
+  </div>
+
+  <section id="operationModal" class="modal" hidden><div class="modalCard"><div class="modalHead"><h2 id="modalTitle">Operação</h2><button id="modalClose" class="close" type="button" aria-label="Fechar">×</button></div><div id="modalIntro" class="notice" hidden></div><form id="operationForm"><div id="modalFields" class="formGrid"></div><div id="modalError" class="authMessage"></div><div class="formActions"><button class="btn ghost" id="modalCancel" type="button">Cancelar</button><button class="btn" id="modalSubmit" type="submit">Salvar</button></div></form></div></section>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="app.js?v=20261118-legal-live"></script>
+
+</body>
+</html>

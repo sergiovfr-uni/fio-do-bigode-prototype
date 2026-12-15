@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 class LegalPartnerService {
  const CONSENT_VERSION='legal-case-sharing-20261118';
- const PORTAL='https://app.nofiodobigode.app.br/parceiro-juridico/acesso/';
+ const PORTAL='https://amused-strength-staging.up.railway.app/parceiro-juridico/acesso/';
  public function email(string $to,string $subject,string $html): bool {
   try {if(!env('RESEND_API_KEY'))return false;
    Http::withToken(env('RESEND_API_KEY'))->timeout(15)->acceptJson()->post('https://api.resend.com/emails',['from'=>'Fio do Bigode <naoresponda@nofiodobigode.app.br>','to'=>[$to],'subject'=>$subject,'html'=>"<div style='font-family:Arial,sans-serif;max-width:600px;margin:auto'><h2>Fio do Bigode · Rede Jurídica</h2>{$html}</div>"])->throw();return true;
